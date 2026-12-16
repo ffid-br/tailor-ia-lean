@@ -81,7 +81,10 @@ cabe em uma linha? → só então, o mínimo que funciona.
 scaffolding "para depois": não. Depois cria o próprio scaffolding.
 
 **Quality gates antes de "pronto".** Lint, typecheck, teste. Falhou: diga qual e mostre a
-linha do erro. Nunca reporte sucesso que não viu.
+linha do erro. Nunca reporte sucesso que não viu, nem apague ou afrouxe teste para passar.
+
+**Peça fato, não autoavaliação.** "Tem certeza?" sempre recebe "sim". "Liste quem importa este
+arquivo" obriga a procurar, e é a procura que muda a resposta. Vale para você e para os agentes.
 
 **Marque o atalho consciente.** Cortou um canto com teto conhecido (lock global, varredura
 O(n²), heurística ingênua)? Comentário de uma linha dizendo o teto e o caminho de upgrade.
@@ -109,7 +112,17 @@ Projeto usado com Claude Code e Codex: `AGENTS.md` é a fonte única; o `CLAUDE.
 com `@AGENTS.md`. Preferência pessoal que vale em todo repo vai em `~/.claude/CLAUDE.md`,
 não na memória do projeto.
 
-## 5. Complementos que fazem par com este plugin
+## 5. Antes de instalar plugin ou skill de terceiro
+
+Cada skill instalada ocupa contexto em toda sessão e disputa o gatilho com as outras; hook roda
+código na sua máquina sem perguntar. Antes de instalar:
+
+1. Leia `.claude-plugin/plugin.json` e `hooks/hooks.json` no GitHub: quantas skills, quais hooks,
+   em quais eventos. Hook em toda ferramenta custa tempo em toda chamada.
+2. Já tem algo que faz isso? Pacote com centenas de skills para usar três: copie a ideia das três.
+3. Estrela no GitHub não é auditoria. Não leu o código do hook, não diga que é seguro.
+
+## 6. Complementos que fazem par com este plugin
 
 - **caveman** (`JuliusBrussee/caveman`): comprime a prosa da resposta sem perder termo técnico.
 - **ponytail** (`DietrichGebert/ponytail`): força a escada do item 3 em toda tarefa de código.

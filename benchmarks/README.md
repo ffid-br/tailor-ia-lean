@@ -108,3 +108,18 @@ delegar para Sonnet não barateia nada. A 0.2.1 condicionou a delegação a 3+ a
 - Tarefas somente leitura. Tarefas de edição e o `/fechar` não estão medidos.
 - Um repositório. Resultado depende do tamanho dos arquivos e da qualidade do CLAUDE.md.
 - Os três plugins medidos na v1 têm hooks próprios; a interação entre eles não foi isolada.
+
+## Agente `revisor`, 0.9.0 contra 0.10.0 (2026-12-16)
+
+`benchmarks/revisor.sh` monta um repositório com um diff de 34 linhas, 3 defeitos plantados e
+armadilhas de falso positivo. Sonnet, 6 rodadas por versão.
+
+| | 0.9.0 | 0.10.0 |
+|---|---|---|
+| Defeitos plantados achados | 3 de 3, em 6 de 6 | 3 de 3, em 6 de 6 |
+| Achados por revisão (média) | 7,0 | 4,5 |
+| Menor e maior | 6 a 8 | 3 a 7 |
+
+Limites: um único diff, escrito por nós, e a contagem inclui achados defensáveis além dos três.
+Uma das 6 rodadas novas ainda saiu com 7 achados. Custo não comparado: as levas pegaram cache
+em estados diferentes.

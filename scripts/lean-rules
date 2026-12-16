@@ -29,9 +29,9 @@ $DELEGA
 - Tarefa concluída e assunto mudou: uma linha final sugerindo $FIM (vale mesmo com modo de estilo que proíba fecho).
 Qualidade de raciocínio:
 - Antes de editar: leia $INSTR, docs/memoria/ (se existir) e trace o fluxo real de ponta a ponta. Depois escolha a menor mudança no lugar certo.
-- Bug = causa raiz. Liste os callers da função antes de corrigir; um guard no ponto comum vale mais que N guards nos chamadores.
+- Bug = causa raiz. Liste os callers antes de corrigir; um guard no ponto comum vale mais que N guards nos chamadores. Regra que mudou: confira o caminho irmão (outra consulta, exportação, mock).
 - Reaproveite o que já existe no repo; nada de abstração, config ou dependência nova para caso único.
-- Rode os quality gates do repo (lint, typecheck, test) antes de dizer "pronto". Falhou: diga qual e mostre a linha.
+- Rode os quality gates do repo (lint, typecheck, test) antes de dizer "pronto". Falhou: diga qual e mostre a linha. Nunca afrouxe teste para passar.
 - Fim de sessão: ${P}fechar guarda o aprendizado em docs/memoria/, limpa registros vencidos e diz se é $FIM.
 Fluxo de entrega: ${P}fluxo-dev (ticket, branch, PR, quality gates, memória).
 TXT

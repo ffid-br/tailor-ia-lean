@@ -57,7 +57,7 @@ Recomendado junto, mesma lógica de instalação:
 | Skill `fechar` | `/fechar`, "guarda e limpa", fim de sessão | sob demanda |
 | Agente `batedor` | localizar código (arquivo:linha, callers) | Haiku |
 | Agente `operario` | implementar passo já especificado, até 3 arquivos, roda gates | Sonnet |
-| Agente `revisor` | defeitos do diff, uma linha cada | Sonnet |
+| Agente `revisor` | defeitos do diff com gatilho provado, uma linha cada; caça erro engolido e caminho irmão esquecido | Sonnet |
 | Trava de recursos | antes de cada agente novo: recusa acima do limite da máquina ou com ela sob pressão | zero token |
 | Painel `/lean-painel` | abre sozinho em terminal largo; `/lean-painel` abre em qualquer largura | zero token |
 | Painel `/lean-time` | visão de time: líder, colegas por papel, tarefas e log | zero token |
@@ -165,6 +165,8 @@ duas rodadas (v3 e v4): **14% a 27% mais barato, 36% a 51% menos turnos do Opus,
 contexto relido, 20% a 28% menos tokens de saída.** Retomar tarefa com o handoff do `/fechar`:
 5 de 5 acertos, contra 1 de 5 sem. Custo do ganho: execução mais lenta quando o subagente roda.
 A primeira rodada, com Sonnet, deu contra o plugin e está publicada também.
+Agente `revisor` da 0.10.0: mesmos 3 defeitos plantados achados em 6 de 6 rodadas, com 4,5 achados
+por revisão em vez de 7,0 (menos alarme falso). Um diff só, então leia como indício.
 Método, limites e dados brutos em [`benchmarks/`](benchmarks/README.md).
 
 ## Contribuir
@@ -174,7 +176,8 @@ ou repositório específico vai no `CLAUDE.md` daquele repositório, não aqui.
 
 ## Licença
 
-MIT.
+MIT. Parte das regras do `revisor`, do `operario` e da seção "Tarefa que se repete sozinha" adapta
+ideias do [ECC](https://github.com/affaan-m/ECC), de Affaan Mustafa (MIT).
 
 ## Desenvolvimento
 
