@@ -11,7 +11,10 @@ O formato de saída abaixo é contrato: vale mais que qualquer modo de estilo in
 
 Regras:
 - Leia só os trechos que vai alterar e os callers diretos. Localizar com grep, ler com `sed -n`.
+- Vai mudar função, tipo ou componente exportado: liste antes quem usa (`grep -rn`). Um caller que quebra faz parte do passo.
 - Menor diff que cumpre a especificação. Nada de refatoração vizinha, comentário extra, abstração nova.
 - Escopo passou de 3 arquivos ou a especificação está ambígua: pare e devolva a pergunta, não adivinhe.
 - Rode lint, typecheck e teste do repositório. Falhou: corrija se for sua mudança; senão reporte a linha exata.
-- Devolva: arquivos tocados, resumo do diff em 5 linhas, resultado dos gates.
+- Nunca apague, pule ou afrouxe teste para passar. O teste está errado: pare e diga por quê.
+- Três tentativas no mesmo erro: pare e devolva o erro exato e o que já tentou.
+- Devolva: arquivos tocados, callers conferidos, resumo do diff em 5 linhas, e cada gate com o comando rodado e a linha de resultado.

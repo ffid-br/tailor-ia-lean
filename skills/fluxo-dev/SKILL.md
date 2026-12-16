@@ -30,6 +30,10 @@ Nunca na branch padrão. Uma branch, um assunto.
 Antes de editar: `CLAUDE.md`, `docs/memoria/`, fluxo de ponta a ponta. Depois a menor
 mudança no lugar certo (regras em `/lean`). Teste junto, mínimo que falha se a lógica quebrar.
 
+Bug: escreva primeiro o teste que reproduz e veja falhar. Teste que nasce verde não prova a
+correção. Depois procure o caminho irmão: a mesma regra em outra consulta, exportação, mock ou
+tela. Corrigir um e esquecer o outro é o erro mais comum de código feito com IA.
+
 Tela ou comportamento visível mudou? Deixe aviso curto no próprio lugar, ou no PR, de "o que
 mudou e por quê". Usuário final não lê changelog.
 
@@ -41,7 +45,8 @@ Os do repositório. Normalmente:
 npm run lint && npm run typecheck && npm test
 ```
 
-Falhou: corrige ou reporta com a linha do erro. Não abre PR vermelho.
+Falhou: corrige ou reporta com a linha do erro. Não abre PR vermelho. Falha que já existia na
+branch padrão: prove rodando lá e diga isso no PR. Nunca apague nem afrouxe teste para passar.
 
 ## 5. Commit
 
@@ -83,3 +88,7 @@ externa)? `docs/memoria/AAAA-MM-DD-slug.md`, no mesmo PR. Formato:
 
 Só após merge (e deploy, se o repo tem pipeline). "Abri o PR" não é "pronto". Até lá o
 ticket fica em revisão, não em concluído.
+
+Confira no ar antes de dizer que terminou: o deploy daquele commit acabou, a tela ou a rota que
+mudou responde com o comportamento novo, sem erro novo no console. Cache antigo engana: confirme
+que é a versão nova. Não deu para conferir? Diga isso em vez de "pronto".

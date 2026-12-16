@@ -34,10 +34,12 @@ ficam fora do seu contexto.
    diz arquivos, mudança, como validar. Passo que toca mais de 3 arquivos: divida.
 4. **Implementar** (operario, um agente por passo; paralelo se os passos não compartilham
    arquivo): passe a especificação do passo, nada mais. Ele devolve diff e gates.
-5. **Revisar** (revisor): passe o diff. Achado de severidade alta volta para o operario com
+5. **Revisar** (revisor): passe o diff e o pedido original, não a sua conclusão. Quem escreveu
+   e quem revisa com a mesma explicação erram no mesmo ponto. Achado de severidade alta volta para o operario com
    a linha exata.
 6. **Integrar** (principal): leia só os resumos. Confira que o conjunto responde ao pedido
-   original. Responda ao usuário.
+   original. Rode você mesmo os gates uma vez: "passou" no resumo de um agente não é prova.
+   Responda ao usuário.
 
 ## Limite de paralelo
 
@@ -55,6 +57,22 @@ Espere um colega entregar ou faça o passo direto.
 Tarefa de um arquivo e 20 linhas: faça direto. Subagente custa uma rodada de contexto; só
 compensa quando a leitura evitada é maior que isso. Regra prática: 3+ arquivos para ler ou
 2+ passos independentes.
+
+## Tarefa que se repete sozinha
+
+Loop, rotina agendada ou "tenta até passar" só compensa se a máquina consegue dizer se acabou.
+Antes de ligar, responda por escrito:
+
+| Pergunta | Ruim | Bom |
+|---|---|---|
+| Quando acabou? | "ficou bom" | comando que dá sim ou não (`npm test` verde, diferença menor que 0,01) |
+| O que não pode fazer? | nada dito | "sem apagar nem afrouxar teste, sem baixar cobertura" |
+| Quem confere? | o agente que fez | CI, script ou outro agente |
+| Quando desiste? | nunca | 3 falhas no mesmo ponto: para e chama uma pessoa |
+| O que fica com uma pessoa? | nada | merge, envio, pagamento, exclusão |
+
+Faltou uma resposta, não ligue. Dúvida se resolve antes: no meio da rodada o agente não pergunta,
+ele chuta e segue até o fim. Comece rodando uma vez à mão.
 
 ## Passar a especificação certa
 

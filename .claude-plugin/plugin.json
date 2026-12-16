@@ -1,7 +1,7 @@
 {
   "name": "tailor-ia-lean",
   "description": "Gaste menos tokens e erre menos no Claude Code. As regras de economia e de raciocínio entram sozinhas em cada sessão; agentes em Haiku e Sonnet executam o que o modelo caro planeja; o painel /lean-time mostra o time e a máquina, e uma trava recusa agente novo quando o computador está no limite. Inclui /fluxo-dev (do ticket ao PR com quality gates) e /fechar (memória do projeto). Em português. Tailor.ia é uma marca da FFID.",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "author": {
     "name": "FFID"
   },
