@@ -59,7 +59,7 @@ Recomendado junto, mesma lógica de instalação:
 | Agente `operario` | implementar passo já especificado, até 3 arquivos, roda gates | Sonnet |
 | Agente `revisor` | defeitos do diff com gatilho provado, uma linha cada; caça erro engolido e caminho irmão esquecido | Sonnet |
 | Trava de recursos | antes de cada agente novo: recusa acima do limite da máquina ou com ela sob pressão | zero token |
-| Painel `/lean-painel` | abre sozinho em terminal largo; `/lean-painel` abre em qualquer largura | zero token |
+| Painel `/lean-painel` | opcional: só abre com `/lean-painel` | zero token |
 | Painel `/lean-time` | visão de time: líder, colegas por papel, tarefas e log | zero token |
 
 ## Orquestrar com modelos mais baratos
@@ -74,8 +74,8 @@ integrar. Tarefa de um arquivo: faça direto, subagente não compensa.
 No Claude Code, um painel ao lado do chat mostra quem está fazendo o trabalho enquanto ele
 acontece: cada delegação (`batedor`, `operario`, `revisor` ou outro agente) com modelo, tokens,
 ferramentas e duração; o contexto relido e a saída do modelo principal; e quantas ferramentas
-rodaram no principal contra nos agentes. Abre sozinho em terminal com 144+ colunas; em qualquer
-largura, `/lean-painel`. Não entra no contexto do modelo. No Codex o painel não existe.
+rodaram no principal contra nos agentes. É opcional: só abre quando você digita `/lean-painel`.
+Não entra no contexto do modelo. No Codex o painel não existe.
 
 `/lean-time` abre a visão de time, no formato dos agent teams: o líder com três checkpoints
 (antes do plano, colega travado, antes de concluir), as tarefas compartilhadas com o contador

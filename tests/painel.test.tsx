@@ -112,3 +112,24 @@ test('agentes da mesma rodada viram um nó em paralelo', async ($, on) => {
   expect((await ui.find({ type: 'Text', text: /onde B/ }))?.text).toBe('   └─ ✓ batedor · haiku-5-5 · 1.0k · onde B')
   await ui.unmount()
 })
+
+test('painel é opcional: a sessão começa sem abrir, só /lean-painel abre', async ($, on) => {
+  mock.clock(on, { now: 1_000_000 })
+  const abertos: string[] = []
+  on('command.register', () => ({ value: { command: 'lean-painel' } }))
+  on('ui.open', (_, e) => {
+    abertos.push(e.id)
+    return { value: { isPlaced: true } }
+  })
+  on('session.start', (_, e) => ({ cwd: e.cwd }))
+
+  await $.session.start({ cwd: '/', surface: 'terminal', isInteractive: true })
+  expect(abertos).toEqual([])
+  await $.command.run({
+    command: 'lean-painel',
+    args: '',
+    origin: { kind: 'composer' },
+    presentation: { isFullscreen: false, columns: 200 },
+  })
+  expect(abertos).toEqual(['lean-painel'])
+})
