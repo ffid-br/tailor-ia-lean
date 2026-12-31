@@ -1,5 +1,5 @@
 import { atom, read, update } from 'claude-code'
-import type { EngineInterface, Register, ToolCallInput, ToolCallResult } from 'claude-code'
+import type { EngineInterface, PluginOptions, Register, ToolCallInput, ToolCallResult } from 'claude-code'
 
 import type { Board, Delegacao, Maquina, Mate, MateStatus, Task, TaskStatus, Totais } from '../types'
 export type { Maquina }
@@ -86,7 +86,19 @@ export const tasksOf = (b: Board): Task[] =>
 
 const ownedBy = (b: Board, m: Mate): Task[] => b.tasks.filter(t => t.owner && (t.owner === m.name || t.owner === m.id))
 
+/** Opções do /config (userConfig do plugin.json). Tudo ligado até o register ler as da pessoa. */
+let opcoes: PluginOptions = {}
+const liga = (k: string): boolean => opcoes[k] !== false
+/** `tailor-ia-lean:fluxo-dev` → opção `skill_fluxo_dev`; nome de outro plugin → undefined. */
+const opcaoDe = (tipo: 'agente' | 'skill', nome: string): string | undefined =>
+  nome.startsWith('tailor-ia-lean:') ? `${tipo}_${nome.slice('tailor-ia-lean:'.length).replace(/-/g, '_')}` : undefined
+const desligado = (tipo: 'agente' | 'skill', nome: string): boolean => {
+  const op = opcaoDe(tipo, nome)
+  return op !== undefined && !liga(op)
+}
+
 async function footer($: EngineInterface) {
+  if (!liga('rodape')) return
   const b = await read($, board)
   if (!b.mates.length && !b.tasks.length) return $.ui.status(undefined)
   const tasks = tasksOf(b)
@@ -129,7 +141,7 @@ export const contaTxt = (total: number, sessoes: number): string =>
 /** Motivo para recusar um agente novo, ou undefined. `max` 0 desliga a trava. `conta`: como o limite foi calculado. */
 export const trava = (rodando: number, max: number, m?: Maquina, conta = ''): string | undefined =>
   max <= 0 ? undefined
-  : rodando >= max ? `${rodando} agentes já rodando nesta sessão (limite calculado ${max}${conta ? `: ${conta}` : ''}; LEAN_MAX_AGENTES muda, 0 desliga)`
+  : rodando >= max ? `${rodando} agentes já rodando nesta sessão (limite calculado ${max}${conta ? `: ${conta}` : ''}; max_agentes ou trava no /config mudam)`
   : m && pressao(m) === 'crítica' ? `máquina no limite (${maquinaTxt(m)})`
   : undefined
 
@@ -143,17 +155,18 @@ async function medir($: EngineInterface): Promise<Maquina | undefined> {
   }
 }
 
-/** Mede, calcula o limite (LEAN_MAX_AGENTES sobrepõe o do hardware) e guarda no board para o /lean-time desenhar. */
+/** Mede, calcula o limite (LEAN_MAX_AGENTES, depois max_agentes, sobrepõem o do hardware) e guarda no board para o /lean-time desenhar. */
 async function medirEGuardar($: EngineInterface): Promise<{ m?: Maquina; max: number; conta: string }> {
   const m = await medir($)
   // cada sessão do Claude Code é um processo `claude` (os agentes rodam dentro dele); sem pgrep, conta só esta
   const sessoes = await $.process.run(['pgrep', '-x', 'claude'], { timeoutMs: 2000 }).then(r => Math.max(1, r.stdout.split('\n').filter(Boolean).length), () => 1)
   const total = limiteDe(m)
   const env = Number((await $.env.get('LEAN_MAX_AGENTES').catch(() => undefined)) ?? NaN)
-  const fixo = !Number.isNaN(env)
-  const max = fixo ? env : cota(total, sessoes)
-  const conta = fixo ? 'fixado por LEAN_MAX_AGENTES' : contaTxt(total, sessoes)
-  if (m) await update($, board, b => ({ ...b, maq: m, limite: max, conta }))
+  const teto = Number(opcoes.max_agentes ?? 0)
+  const [max, conta] = !Number.isNaN(env) ? [env, 'fixado por LEAN_MAX_AGENTES']
+    : teto > 0 ? [teto, 'fixado no /config']
+    : [cota(total, sessoes), contaTxt(total, sessoes)]
+  if (m) await update($, board, b => ({ ...b, maq: m, limite: liga('trava') ? max : 0, conta }))
   avisar($, m)
   return { m, max, conta }
 }
@@ -162,7 +175,7 @@ let nivel: ReturnType<typeof pressao> = 'ok'
 /** Toast quando a pressão sobe de nível; não repete enquanto fica no mesmo. */
 function avisar($: EngineInterface, m?: Maquina) {
   const novo = pressao(m)
-  if (m && novo !== 'ok' && novo !== nivel) $.ui.toast(`Tailor.ia Lean: pressão ${novo} na máquina (${maquinaTxt(m)})`, { timeoutMs: 8000 })
+  if (liga('aviso_pressao') && m && novo !== 'ok' && novo !== nivel) $.ui.toast(`Tailor.ia Lean: pressão ${novo} na máquina (${maquinaTxt(m)})`, { timeoutMs: 8000 })
   nivel = novo
 }
 
@@ -178,7 +191,7 @@ export const avisoLimite = (kind: string, pct: number): string | undefined => {
 
 // session.start do painel chama isto (um hook sem matcher por evento no plugin).
 export async function timeStart($: EngineInterface) {
-  await $.command.register({ name: 'lean-time', description: 'Abre o painel do time de agentes (líder, colegas por papel, tarefas, log)' })
+  if (liga('paineis')) await $.command.register({ name: 'lean-time', description: 'Abre o painel do time de agentes (líder, colegas por papel, tarefas, log)' })
   const now = await $.clock.now()
   await update($, board, b => (b.startedAt ? b : { ...b, startedAt: now }))
   // travado/falhou só o roster do engine conta, então lê a cada 1,5 s;
@@ -189,7 +202,7 @@ export async function timeStart($: EngineInterface) {
     void (async () => {
       const list = await $.agent.list()
       // na abertura e a cada ~15 s: atualiza a linha da máquina e avisa se apertou no meio da rodada
-      if (tick++ % 10 === 0) await medirEGuardar($).catch(() => undefined)
+      if (tick++ % 10 === 0 && (liga('paineis') || liga('aviso_pressao'))) await medirEGuardar($).catch(() => undefined)
       const at = await $.clock.now()
       await update($, board, b => {
         let changed = false
@@ -306,9 +319,10 @@ export const registerTime = (on: Parameters<Register>[0]) => {
   on('agent.spawn', async ($, e, next) => {
     // falha da trava nunca derruba o spawn: sem leitura, deixa passar
     const motivo = await (async () => {
+      if (!liga('trava') && !liga('trava_pressao')) return undefined
       const { m, max, conta } = await medirEGuardar($)
       const b = await read($, board)
-      const why = trava(b.mates.filter(isRunning).length, max, m, conta)
+      const why = trava(liga('trava') ? b.mates.filter(isRunning).length : 0, max, liga('trava_pressao') ? m : undefined, conta)
       if (why) {
         const at = await $.clock.now()
         await update($, board, x => say(x, 'líder', `trava: agente recusado, ${why.split(' (')[0]}`, at))
@@ -505,10 +519,16 @@ const tipoCurto = (t: string) => t.replace(/^tailor-ia-lean:/, '')
 // O painel nunca pode travar uma ferramenta: falha de registro é ignorada.
 const seguro = (p: Promise<unknown>) => p.catch(() => undefined)
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  opcoes = options
+  on('agent.offer', ($, e, next) => (desligado('agente', e.agent) ? { isOffered: false } : next(e)))
+  // o engine não tem evento para tirar a skill da lista do modelo: some do menu e, se chamada, responde que está desligada
+  on('command.describe', ($, e, next) => next(desligado('skill', e.command) ? { ...e, isHidden: true } : e))
+  on('skill.prompt', ($, e, next) =>
+    desligado('skill', e.skill) ? { text: `A skill ${e.skill} está desligada no /config. Avise a pessoa e siga sem ela.` } : next(e))
   registerTime(on)
   on('session.start', async ($, e, next) => {
-    await $.command.register({
+    if (liga('paineis')) await $.command.register({
       name: 'lean-painel',
       description: 'Abre o painel ao vivo do Tailor.ia Lean (árvore de agentes por rodada, modelos, contexto relido)',
     })
@@ -524,7 +544,7 @@ export const register: Register = on => {
   })
 
   on('session.measure', ($, e, next) => {
-    for (const r of e.rateLimits) {
+    if (liga('aviso_limite')) for (const r of e.rateLimits) {
       const txt = avisoLimite(r.kind, r.percentUsed)
       if (txt) $.ui.toast(txt, { timeoutMs: 8000 })
     }

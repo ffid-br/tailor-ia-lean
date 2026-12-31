@@ -121,7 +121,8 @@ plugin recusa o lançamento quando:
   é dividido pelas sessões do Claude Code abertas na máquina (processos `claude`, contados com
   `pgrep -x claude`), arredondado, com mínimo de 1: 6 da máquina com 4 sessões dão 2 por sessão.
   Sessão aberta e parada também conta. O painel e o aviso mostram a conta.
-  `LEAN_MAX_AGENTES=6` fixa o limite desta sessão e pula a conta; `LEAN_MAX_AGENTES=0` desliga a trava;
+  `max_agentes` no `/config` fixa o limite e pula a conta. A variável `LEAN_MAX_AGENTES` tem prioridade
+  sobre ele, e `LEAN_MAX_AGENTES=0` desliga as duas travas;
 - a memória livre do sistema está abaixo de 10%, ou a carga (load de 1 min) passa de 2x os núcleos,
   ou o swap em uso passa de metade da RAM com a memória livre abaixo de 25%.
 
@@ -134,6 +135,33 @@ carga acima do número de núcleos ou swap acima de 1/4 da RAM, sai só o aviso 
 rodando. A leitura da máquina roda `sysctl -n vm.loadavg hw.ncpu kern.memorystatus_level hw.memsize vm.swapusage` a
 cada agente novo e só existe no macOS; em Linux e Windows vale um limite fixo de 4 agentes. A trava vale para todo
 agente da sessão, inclusive os de um Workflow.
+
+## Ligar e desligar cada parte
+
+Cada parte tem uma opção no `/config`. Tudo vem ligado; a mudança vale na próxima sessão.
+
+| Opção | O que controla |
+| --- | --- |
+| `regras_economia`, `regras_raciocinio` | regras injetadas na abertura |
+| `delegar` | a ordem para o modelo lançar batedor, operario e revisor |
+| `indice_memoria`, `handoff` | índice de `docs/memoria/` e "onde parei" na abertura |
+| `trava` | recusa por número de agentes |
+| `max_agentes` | teto por sessão; 0 calcula pelo hardware |
+| `trava_pressao` | recusa com memória ou CPU no limite |
+| `aviso_pressao`, `aviso_limite` | toasts de máquina e de limite de uso |
+| `rodape`, `paineis` | linha de status; `/lean-time` e `/lean-painel` |
+| `agente_batedor`, `agente_operario`, `agente_revisor` | cada agente |
+| `skill_lean`, `skill_orquestrar`, `skill_fluxo_dev`, `skill_fechar` | cada skill |
+
+Para decidir você mesmo quantos agentes rodam, desligue `trava`, `trava_pressao` e `delegar`. No
+`settings.json`:
+
+```json
+{ "pluginConfigs": { "tailor-ia-lean@tailor-ia-lean": { "options": { "trava": false, "trava_pressao": false, "delegar": false } } } }
+```
+
+Skill desligada some do menu e responde que está desligada, mas o nome dela continua na lista que o
+modelo recebe: o Claude Code não deixa o plugin tirá-la de lá. No Codex não há opções, tudo fica ligado.
 
 ## Memória: guardar, compactar, limpar
 

@@ -13,4 +13,5 @@ if [ ! -f "$dts" ]; then
 fi
 npx -y -p typescript@5.6.3 tsc -p .
 claude plugin test .
+tests/lean-rules.sh
 claude plugin validate .
