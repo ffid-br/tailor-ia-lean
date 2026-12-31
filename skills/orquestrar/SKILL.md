@@ -51,6 +51,7 @@ agentes) dividido pelas sessões do Claude Code abertas na máquina. Ele recusa 
 quando esse limite é atingido ou quando a máquina está no limite (memória livre abaixo de 10%,
 carga acima de 2x os núcleos). O motivo vem com a conta. Recusado: não relance em seguida.
 Espere um colega entregar ou faça o passo direto.
+A pessoa pode desligar a trava no `/config`; aí o número de agentes é o que ela pedir.
 
 ## Quando não orquestrar
 

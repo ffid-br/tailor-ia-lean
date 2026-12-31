@@ -1,7 +1,7 @@
 {
   "name": "tailor-ia-lean",
   "description": "Gaste menos tokens e erre menos no Claude Code. As regras de economia e de raciocínio entram sozinhas em cada sessão; agentes em Haiku e Sonnet executam o que o modelo caro planeja; o painel /lean-time mostra o time e a máquina, e uma trava recusa agente novo quando o computador está no limite. Inclui /fluxo-dev (do ticket ao PR com quality gates) e /fechar (memória do projeto). Em português. Tailor.ia é uma marca da FFID.",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "author": {
     "name": "FFID"
   },
@@ -21,5 +21,122 @@
   "documentationUrl": "https://github.com/ffid-br/tailor-ia-lean#readme",
   "supportUrl": "https://github.com/ffid-br/tailor-ia-lean/issues",
   "license": "MIT",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "regras_economia": {
+      "type": "boolean",
+      "title": "Regras de economia de tokens",
+      "description": "Injeta na abertura da sessão as regras de resposta curta, busca antes de leitura e saída filtrada.",
+      "default": true
+    },
+    "regras_raciocinio": {
+      "type": "boolean",
+      "title": "Regras de raciocínio",
+      "description": "Injeta na abertura da sessão as regras de causa raiz, reuso e quality gates.",
+      "default": true
+    },
+    "delegar": {
+      "type": "boolean",
+      "title": "Mandar delegar a subagentes",
+      "description": "Injeta a regra que manda o modelo lançar batedor, operario e revisor. Desligado, ele não recebe essa ordem.",
+      "default": true
+    },
+    "indice_memoria": {
+      "type": "boolean",
+      "title": "Índice de docs/memoria",
+      "description": "Lista na abertura os registros de docs/memoria do repositório.",
+      "default": true
+    },
+    "handoff": {
+      "type": "boolean",
+      "title": "Handoff do /fechar",
+      "description": "Mostra uma vez, na abertura, onde a última sessão parou. Desligado, o arquivo fica guardado.",
+      "default": true
+    },
+    "trava": {
+      "type": "boolean",
+      "title": "Trava por número de agentes",
+      "description": "Recusa agente novo acima do limite da sessão. Desligado, você decide quantos rodam em paralelo.",
+      "default": true
+    },
+    "max_agentes": {
+      "type": "number",
+      "title": "Máximo de agentes por sessão",
+      "description": "0 calcula pelo hardware e pelas sessões abertas. Outro número fixa o teto. A variável LEAN_MAX_AGENTES tem prioridade.",
+      "default": 0,
+      "min": 0
+    },
+    "trava_pressao": {
+      "type": "boolean",
+      "title": "Trava por falta de memória ou CPU",
+      "description": "Recusa agente novo com a máquina no limite, seja qual for o número de agentes.",
+      "default": true
+    },
+    "aviso_pressao": {
+      "type": "boolean",
+      "title": "Aviso de pressão na máquina",
+      "description": "Mostra um toast quando memória, CPU ou swap apertam.",
+      "default": true
+    },
+    "aviso_limite": {
+      "type": "boolean",
+      "title": "Aviso de limite de uso",
+      "description": "Mostra um toast quando a janela de 5h ou 7d passa de 80% e 90%.",
+      "default": true
+    },
+    "rodape": {
+      "type": "boolean",
+      "title": "Linha de status do time",
+      "description": "Mostra colegas, tarefas e tokens na linha de status.",
+      "default": true
+    },
+    "paineis": {
+      "type": "boolean",
+      "title": "Painéis /lean-time e /lean-painel",
+      "description": "Registra os dois comandos de painel.",
+      "default": true
+    },
+    "agente_batedor": {
+      "type": "boolean",
+      "title": "Agente batedor",
+      "description": "Oferece ao modelo o agente de busca (Haiku).",
+      "default": true
+    },
+    "agente_operario": {
+      "type": "boolean",
+      "title": "Agente operario",
+      "description": "Oferece ao modelo o agente de implementação (Sonnet).",
+      "default": true
+    },
+    "agente_revisor": {
+      "type": "boolean",
+      "title": "Agente revisor",
+      "description": "Oferece ao modelo o agente de revisão (Sonnet).",
+      "default": true
+    },
+    "skill_lean": {
+      "type": "boolean",
+      "title": "Skill /lean",
+      "description": "Guia do modo enxuto.",
+      "default": true
+    },
+    "skill_orquestrar": {
+      "type": "boolean",
+      "title": "Skill /orquestrar",
+      "description": "Divisão de tarefa entre modelos.",
+      "default": true
+    },
+    "skill_fluxo_dev": {
+      "type": "boolean",
+      "title": "Skill /fluxo-dev",
+      "description": "Fluxo do ticket ao deploy.",
+      "default": true
+    },
+    "skill_fechar": {
+      "type": "boolean",
+      "title": "Skill /fechar",
+      "description": "Fecho de sessão com registro em docs/memoria.",
+      "default": true
+    }
+  }
 }
