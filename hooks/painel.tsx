@@ -512,7 +512,6 @@ export const register: Register = on => {
       name: 'lean-painel',
       description: 'Abre o painel ao vivo do Tailor.ia Lean (árvore de agentes por rodada, modelos, contexto relido)',
     })
-    void $.ui.open({ id: PAINEL, title: TITULO })
     await seguro(timeStart($))
     void $.clock.every(2000, async () => {
       const l = await read($, delegacoes).catch(() => [] as Delegacao[])
